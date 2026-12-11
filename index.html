@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#02050c" />
+    <title>UniverseView · Modular Cosmic Simulation</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+        height: 100%;
+        background: #02050c;
+      }
+
+      #app {
+        display: block;
+        width: 100vw;
+        height: 100dvh;
+        margin: 0;
+        overflow: hidden;
+        touch-action: none;
+        overscroll-behavior: none;
+      }
+
+      #frame-toggle {
+        position: fixed;
+        top: calc(14px + env(safe-area-inset-top));
+        right: calc(14px + env(safe-area-inset-right));
+        z-index: 20;
+        padding: 8px 16px;
+        border: 1px solid rgba(77, 232, 224, 0.45);
+        border-radius: 999px;
+        background: rgba(6, 13, 24, 0.72);
+        color: #4de8e0;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+        backdrop-filter: blur(8px);
+        touch-action: manipulation;
+      }
+
+      #frame-toggle.active {
+        background: rgba(77, 232, 224, 0.22);
+        color: #eafffd;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="app"></canvas>
+    <button id="frame-toggle" type="button" title="Toggle reference frame" aria-pressed="false">
+      Galactic Helix
+    </button>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

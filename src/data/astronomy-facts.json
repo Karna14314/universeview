@@ -1,0 +1,215 @@
+{
+  "schemaVersion": "1.1",
+  "project": "UniverseView",
+  "description": "Starter factual catalog for the modular rebuild. Values migrated from the legacy monolith data base (_reference/legacy-30k.html) and cross-checked against standard NASA planetary values. Galaxy rendering is not migrated yet; galaxy entries are placeholders.",
+  "coordinateConventions": {
+    "units": {
+      "semiMajorAxis": "AU (astronomical unit)",
+      "inclination": "degrees to the ecliptic plane (J2000) unless a field says otherwise",
+      "period": "days",
+      "distance": "light-years (ly)"
+    },
+    "legacySolarSystemRenderFormula": "r_render = 10.0 + 26.0 * (AU ^ 0.62)",
+    "layers": ["real", "theoretical", "imaginary"]
+  },
+  "galacticFrame": {
+    "eclipticToGalacticPlaneTiltDeg": 60.2,
+    "note": "The ecliptic plane is tilted ~60.2 degrees to the galactic plane.",
+    "sunGalacticVelocityKmS": 220,
+    "sunOrbitalVelocityKmS": 220,
+    "noteOnVelocity": "The Sun orbits the galactic centre at ~220 km/s.",
+    "sunDistanceToGalacticCenterLy": 26000,
+    "sunDistanceToGalacticCenterNote": "Approximately 8 kpc (~26,000 ly) from the galactic centre."
+  },
+  "solarSystem": {
+    "star": {
+      "id": "sun",
+      "name": "Sun (Sol)",
+      "type": "G2V Yellow Main-Sequence Star",
+      "spectralClass": "G2V",
+      "surfaceTemperatureK": 5778,
+      "radiusKm": 696340,
+      "massSolar": 1.0,
+      "layer": "real"
+    },
+    "planets": [
+      {
+        "id": "mercury",
+        "name": "Mercury",
+        "type": "Terrestrial Planet",
+        "semiMajorAxisAU": 0.387,
+        "eccentricity": 0.2056,
+        "inclinationDeg": 7.0,
+        "axialTiltDeg": 0.03,
+        "radiusKm": 2439.7,
+        "rotationPeriodDays": 58.646,
+        "orbitalPeriodDays": 87.97,
+        "moonsCount": 0,
+        "layer": "real"
+      },
+      {
+        "id": "venus",
+        "name": "Venus",
+        "type": "Terrestrial Planet",
+        "semiMajorAxisAU": 0.723,
+        "eccentricity": 0.0068,
+        "inclinationDeg": 3.39,
+        "axialTiltDeg": 177.4,
+        "radiusKm": 6051.8,
+        "rotationPeriodDays": -243.02,
+        "orbitalPeriodDays": 224.7,
+        "moonsCount": 0,
+        "layer": "real"
+      },
+      {
+        "id": "earth",
+        "name": "Earth",
+        "type": "Terrestrial Planet",
+        "semiMajorAxisAU": 1.0,
+        "eccentricity": 0.0167,
+        "inclinationDeg": 0.0,
+        "axialTiltDeg": 23.44,
+        "radiusKm": 6371.0,
+        "rotationPeriodDays": 0.997,
+        "orbitalPeriodDays": 365.25,
+        "moonsCount": 1,
+        "layer": "real"
+      },
+      {
+        "id": "mars",
+        "name": "Mars",
+        "type": "Terrestrial Planet",
+        "semiMajorAxisAU": 1.524,
+        "eccentricity": 0.0934,
+        "inclinationDeg": 1.85,
+        "axialTiltDeg": 25.19,
+        "radiusKm": 3389.5,
+        "rotationPeriodDays": 1.026,
+        "orbitalPeriodDays": 686.98,
+        "moonsCount": 2,
+        "layer": "real"
+      },
+      {
+        "id": "jupiter",
+        "name": "Jupiter",
+        "type": "Gas Giant",
+        "semiMajorAxisAU": 5.204,
+        "eccentricity": 0.0484,
+        "inclinationDeg": 1.31,
+        "axialTiltDeg": 3.13,
+        "radiusKm": 69911,
+        "rotationPeriodDays": 0.4135,
+        "orbitalPeriodDays": 4332.59,
+        "moonsCount": 95,
+        "layer": "real"
+      },
+      {
+        "id": "saturn",
+        "name": "Saturn",
+        "type": "Gas Giant",
+        "semiMajorAxisAU": 9.537,
+        "eccentricity": 0.0542,
+        "inclinationDeg": 2.49,
+        "axialTiltDeg": 26.73,
+        "radiusKm": 58232,
+        "rotationPeriodDays": 0.444,
+        "orbitalPeriodDays": 10759.22,
+        "moonsCount": 146,
+        "layer": "real"
+      },
+      {
+        "id": "uranus",
+        "name": "Uranus",
+        "type": "Ice Giant",
+        "semiMajorAxisAU": 19.191,
+        "eccentricity": 0.0472,
+        "inclinationDeg": 0.77,
+        "axialTiltDeg": 97.77,
+        "radiusKm": 25559,
+        "rotationPeriodDays": -0.7183,
+        "orbitalPeriodDays": 30688.5,
+        "moonsCount": 28,
+        "layer": "real"
+      },
+      {
+        "id": "neptune",
+        "name": "Neptune",
+        "type": "Ice Giant",
+        "semiMajorAxisAU": 30.069,
+        "eccentricity": 0.0086,
+        "inclinationDeg": 1.77,
+        "axialTiltDeg": 28.32,
+        "radiusKm": 24622,
+        "rotationPeriodDays": 0.6713,
+        "orbitalPeriodDays": 60182.0,
+        "moonsCount": 16,
+        "layer": "real"
+      }
+    ],
+    "dwarfPlanets": [
+      {
+        "id": "ceres",
+        "name": "Ceres",
+        "type": "Main-Belt Dwarf Planet",
+        "semiMajorAxisAU": 2.767,
+        "eccentricity": 0.0758,
+        "inclinationDeg": 10.59,
+        "axialTiltDeg": 4.0,
+        "radiusKm": 469.7,
+        "rotationPeriodDays": 0.3781,
+        "orbitalPeriodDays": 1680.0,
+        "layer": "real"
+      },
+      {
+        "id": "pluto",
+        "name": "Pluto",
+        "type": "Kuiper Belt Dwarf Planet",
+        "semiMajorAxisAU": 39.482,
+        "eccentricity": 0.2488,
+        "inclinationDeg": 17.16,
+        "axialTiltDeg": 122.5,
+        "radiusKm": 1188.3,
+        "rotationPeriodDays": 6.3872,
+        "orbitalPeriodDays": 90560.0,
+        "moonsCount": 5,
+        "layer": "real"
+      }
+    ]
+  },
+  "galaxies": {
+    "milkyWay": {
+      "id": "milky-way",
+      "name": "Milky Way",
+      "status": "placeholder",
+      "type": "Barred Spiral Galaxy",
+      "distanceLy": 0,
+      "notes": "Home galaxy. The Sun sits in the Orion Spur; ecliptic-to-galactic tilt ~60.2 deg, solar galactic velocity ~220 km/s (see galacticFrame). Rendering TODO: migrate the legacy galaxy builder (see _reference/migration-map.md)."
+    },
+    "targetGalaxies": [
+      {
+        "id": "andromeda",
+        "name": "Andromeda (M31)",
+        "status": "placeholder",
+        "type": "Barred Spiral Galaxy",
+        "distanceLy": 2537000,
+        "notes": "TODO: populate diameter/mass/flags from the legacy catalog before building its universe module."
+      },
+      {
+        "id": "triangulum",
+        "name": "Triangulum (M33)",
+        "status": "placeholder",
+        "type": "Spiral Galaxy",
+        "distanceLy": 2730000,
+        "notes": "TODO: populate from the legacy catalog before building its universe module."
+      },
+      {
+        "id": "large-magellanic-cloud",
+        "name": "Large Magellanic Cloud (LMC)",
+        "status": "placeholder",
+        "type": "Barred Irregular Galaxy",
+        "distanceLy": 163000,
+        "notes": "TODO: populate from the legacy catalog before building its universe module."
+      }
+    ]
+  }
+}

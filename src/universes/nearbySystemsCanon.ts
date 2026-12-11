@@ -1,0 +1,18 @@
+export const CANON_BY_NAME: Record<string, { canon: [number, number, number]; maxDist: number }> = {
+  'Alpha Centauri': { canon: [5200, 210, 3400], maxDist: 24000 },
+  Sirius: { canon: [3100, -160, 4100], maxDist: 24000 },
+  Albireo: { canon: [7100, 490, 3800], maxDist: 24000 },
+  'TRAPPIST-1': { canon: [6600, -320, 1900], maxDist: 22000 },
+  '55 Cancri': { canon: [5850, -520, 5400], maxDist: 22000 },
+  'HD 189733': { canon: [4800, 620, 7200], maxDist: 18000 },
+  '51 Pegasi': { canon: [3900, -480, 5900], maxDist: 18000 },
+  'HR 8799': { canon: [7900, -820, 6700], maxDist: 22000 },
+  'Kepler-16': { canon: [8400, 650, -1400], maxDist: 22000 },
+  'Kepler-47': { canon: [11200, 1100, -2900], maxDist: 22000 },
+  'Kepler-186': { canon: [9600, -450, 2100], maxDist: 18000 },
+  'Earth Twins': { canon: [12800, -300, 3200], maxDist: 18000 },
+  'HL Tauri': { canon: [9100, 940, 4600], maxDist: 20000 },
+  Betelgeuse: { canon: [10200, -680, 5200], maxDist: 22000 },
+  Rigel: { canon: [11400, -920, 6100], maxDist: 22000 },
+  'WR 124': { canon: [19200, 1450, -8200], maxDist: 24000 },
+};
