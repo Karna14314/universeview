@@ -13,6 +13,7 @@ import { createRng } from '../utils/noise';
 import { addHitSphere, getGlowTexture } from '../utils/realmHelpers';
 import type { TrackFn } from '../utils/realmHelpers';
 import type { DeepSpace } from './DeepSpace';
+import { galaxyDistMlyToUnits, raDecDistToCanonical } from '../core/CosmicScale';
 import { GALAXIES } from './galaxiesData';
 import type { GalaxyDef } from './galaxiesData';
 import type { IUniverse, NavMode, UniverseLayer } from './types';
@@ -226,9 +227,9 @@ export class Galaxies implements IUniverse {
       { id: 'helix-nebula', name: 'Helix Nebula (NGC 7293)', type: 'Planetary Nebula', cat: 'Nebulae', canon: [28000, -800, 24000], color: 0xf472b6, kind: 'nebula' },
       { id: 'pleiades', name: 'Pleiades (M45)', type: 'Open Star Cluster', cat: 'Stars', canon: [30000, 500, 27000], color: 0x93c5fd, kind: 'cluster' },
       { id: 'omega-centauri', name: 'Omega Centauri (NGC 5139)', type: 'Globular Cluster', cat: 'Stars', canon: [32000, -1200, 30000], color: 0xfde68a, kind: 'cluster' },
-      { id: 'm101-pinwheel', name: 'Pinwheel Galaxy (M101)', type: 'Grand-Design Spiral Galaxy', cat: 'Galaxies', canon: [900000, 120000, -1100000], color: 0x60a5fa, kind: 'galaxy' },
-      { id: 'm81-bodes', name: "Bode's Galaxy (M81)", type: 'Spiral Galaxy', cat: 'Galaxies', canon: [950000, 150000, -1200000], color: 0xfbbf24, kind: 'galaxy' },
-      { id: 'm82-cigar', name: 'Cigar Galaxy (M82)', type: 'Starburst Galaxy', cat: 'Galaxies', canon: [980000, 180000, -1250000], color: 0xfb7185, kind: 'galaxy' },
+      { id: 'm101-pinwheel', name: 'Pinwheel Galaxy (M101)', type: 'Grand-Design Spiral Galaxy', cat: 'Galaxies', canon: raDecDistToCanonical(210.802, 54.349, galaxyDistMlyToUnits(21.0)), color: 0x60a5fa, kind: 'galaxy' },
+      { id: 'm81-bodes', name: "Bode's Galaxy (M81)", type: 'Spiral Galaxy', cat: 'Galaxies', canon: raDecDistToCanonical(148.888, 69.065, galaxyDistMlyToUnits(11.8)), color: 0xfbbf24, kind: 'galaxy' },
+      { id: 'm82-cigar', name: 'Cigar Galaxy (M82)', type: 'Starburst Galaxy', cat: 'Galaxies', canon: raDecDistToCanonical(148.968, 69.680, galaxyDistMlyToUnits(11.5)), color: 0xfb7185, kind: 'galaxy' },
     ];
     for (const s of sci) {
       const sec = new THREE.Group();
@@ -308,7 +309,7 @@ export class Galaxies implements IUniverse {
         const d = this.tmpWorld.distanceTo(this.camera.position);
         this.syncImagOverlay(sector, radius, d);
         if (id === 'milky-way') {
-          const mwFade = THREE.MathUtils.smoothstep(d, 43500, 54000);
+          const mwFade = THREE.MathUtils.smoothstep(d, 44000, 56000);
           cloud.group.visible = mwFade > 0.01;
           if (!cloud.group.visible) continue;
         } else if (id === 'orion-spur') {

@@ -119,21 +119,32 @@ export class FloatingOrigin {
   }
 
   syncSector(rec: SectorRecord): number {
+    if (!this.isLayerActive(rec.layer)) {
+      if (rec.group.visible) {
+        rec.group.visible = false;
+        rec.onVisibilityChange?.(false, Infinity);
+      }
+      return Infinity;
+    }
+
     const rx = rec.canonical.x - this.origin.x;
     const ry = rec.canonical.y - this.origin.y;
     const rz = rec.canonical.z - this.origin.z;
-    rec.group.position.set(rx, ry, rz);
-    rec.group.updateMatrixWorld(true);
-
-    const layerOk = this.isLayerActive(rec.layer);
     const dx = rx - this.camera.position.x;
     const dy = ry - this.camera.position.y;
     const dz = rz - this.camera.position.z;
     const dist = Math.hypot(dx, dy, dz);
-    const vis = layerOk && dist <= rec.maxRenderDist && dist >= rec.minRenderDist;
+    const vis = dist <= rec.maxRenderDist && dist >= rec.minRenderDist;
+
+    if (vis) {
+      if (rec.group.position.x !== rx || rec.group.position.y !== ry || rec.group.position.z !== rz) {
+        rec.group.position.set(rx, ry, rz);
+      }
+    }
 
     if (rec.group.visible !== vis) {
       rec.group.visible = vis;
+      if (vis) rec.group.updateMatrixWorld(true);
       if (vis && !rec.hydrated && rec.onFirstVisible) {
         rec.hydrated = true;
         rec.onFirstVisible();

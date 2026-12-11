@@ -26,7 +26,13 @@ const HUD_CSS = `
 #uv-hint{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;font-size:11px;color:rgba(206,228,235,.75);background:rgba(6,13,24,.6);border:1px solid rgba(77,232,224,.14);border-radius:8px;padding:5px 10px;max-width:26vw}
 #uv-joystick{position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(104px + env(safe-area-inset-bottom));z-index:30;width:88px;height:88px;border-radius:50%;border:1px solid rgba(77,232,224,.4);background:rgba(6,13,24,.45);display:none}
 #uv-joystick-knob{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:rgba(77,232,224,.3);border:1px solid rgba(77,232,224,.7)}
-@media (max-width:760px){#uv-hint{display:none}#uv-top-bar{top:calc(52px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));transform:none;max-width:92vw;white-space:normal}}
+#uv-crosshair{position:fixed;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;z-index:29;pointer-events:none;display:none}
+#uv-crosshair::before,#uv-crosshair::after{content:'';position:absolute;background:rgba(77,232,224,.78);transition:background .15s,box-shadow .15s}
+#uv-crosshair::before{left:13px;top:3px;width:2px;height:22px}
+#uv-crosshair::after{top:13px;left:3px;height:2px;width:22px}
+#uv-crosshair.target::before,#uv-crosshair.target::after{background:#e8b95a;box-shadow:0 0 8px rgba(232,185,90,.8)}
+#uv-crosshair-label{position:fixed;left:50%;top:calc(50% + 20px);transform:translateX(-50%);z-index:29;pointer-events:none;font-family:Consolas,monospace;font-size:11px;color:#e8b95a;background:rgba(6,13,24,.72);border:1px solid rgba(232,185,90,.35);padding:2px 8px;border-radius:5px;white-space:nowrap;display:none}
+@media (max-width:760px){#uv-hint{display:none}#uv-top-bar{top:calc(52px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));left:auto;transform:none;padding:4px 8px;gap:6px}#uv-sector-label{display:none}#uv-bottom-bar{bottom:calc(8px + env(safe-area-inset-bottom));padding:4px 6px;gap:3px;max-width:98vw}#uv-bottom-bar .uv-desktop-only{display:none}}
 `;
 
 /**
@@ -42,13 +48,16 @@ export class HUD {
   private readonly nav: Navigation;
   private readonly opts: HudOptions;
   private readonly sidebar: Sidebar;
-  private orbitLinesOn = true;
+  private orbitLinesOn = false;
   private fastBoostOn = false;
   private gridOn = false;
   private eclipticOn = false;
+  private constOn = false;
+  private bordersOn = false;
   private xrayOn = false;
   private galaxyImagOn = false;
   private clockTimer: number | null = null;
+  private crosshairTick = 0;
 
   constructor(world: WorldManager, nav: Navigation, opts: HudOptions) {
     this.world = world;
@@ -72,20 +81,28 @@ export class HUD {
         <button class="uv-hud-btn" id="uv-pause" type="button" title="Pause/play simulation">❚❚</button>
         <span class="uv-hud-btn" style="pointer-events:none;border:none;background:none">SPEED</span>
         ${SPEED_PRESETS.map((s) => `<button class="uv-hud-btn uv-speed-btn" type="button" data-speed="${s}">${s}×</button>`).join('')}
-        <button class="uv-hud-btn" id="uv-fast" type="button" title="Fast travel boost (free-flight)">FAST: OFF</button>
-        <input id="uv-fast-slider" type="range" min="4" max="10" step="1" value="4" title="Boost multiplier (4x-10x)" style="width:76px" />
-        <span id="uv-fast-label" style="font-family:monospace;font-size:11px;color:#e8b95a;min-width:24px">4×</span>
-        <button class="uv-hud-btn active" id="uv-orbit-lines" type="button" title="Toggle orbit lines">ORBITS</button>
-        <button class="uv-hud-btn" id="uv-sky-grid" type="button" title="Toggle RA/Dec celestial grid">GRID</button>
-        <button class="uv-hud-btn" id="uv-sky-ecliptic" type="button" title="Toggle ecliptic plane ring">ECLIPTIC</button>
-        <button class="uv-hud-btn" id="uv-xray" type="button" title="Toggle see-through X-ray mode">X-RAY</button>
-        <button class="uv-hud-btn" id="uv-galaxy-view" type="button" title="Toggle galaxy real / imaginary see-through view">GALAXY: REAL</button>
-        <button class="uv-hud-btn" id="uv-spd-down" type="button" title="Decrease cruise speed">−</button>
-        <span id="uv-spd-readout" style="font-family:monospace;font-size:11px;color:#4de8e0;min-width:58px">SPD 24.0</span>
-        <button class="uv-hud-btn" id="uv-spd-up" type="button" title="Increase cruise speed">+</button>
+        <button class="uv-hud-btn uv-desktop-only" id="uv-fast" type="button" title="Fast travel boost (free-flight)">FAST: OFF</button>
+        <input class="uv-desktop-only" id="uv-fast-slider" type="range" min="4" max="10" step="1" value="4" title="Boost multiplier (4x-10x)" style="width:76px" />
+        <span class="uv-desktop-only" id="uv-fast-label" style="font-family:monospace;font-size:11px;color:#e8b95a;min-width:24px">4×</span>
+        <button class="uv-hud-btn" id="uv-orbit-lines" type="button" title="Toggle orbital paths">ORBITS</button>
+        <button class="uv-hud-btn uv-layer-btn active" type="button" data-hud-layer="real" title="Real observed cosmos">REAL</button>
+        <button class="uv-hud-btn uv-layer-btn" type="button" data-hud-layer="theoretical" title="Theoretical & 2-sun / relativistic objects">THEORY</button>
+        <button class="uv-hud-btn uv-layer-btn" type="button" data-hud-layer="imaginary" title="Imaginary & speculative worlds">IMAG</button>
+        <button class="uv-hud-btn uv-layer-btn" type="button" data-hud-layer="all" title="Show all cosmos layers">ALL</button>
+        <button class="uv-hud-btn uv-desktop-only" id="uv-sky-grid" type="button" title="Toggle RA/Dec celestial grid">GRID</button>
+        <button class="uv-hud-btn uv-desktop-only" id="uv-sky-const" type="button" title="Toggle 88 IAU constellations">CONST</button>
+        <button class="uv-hud-btn uv-desktop-only" id="uv-sky-borders" type="button" title="Toggle IAU constellation borders">BORDERS</button>
+        <button class="uv-hud-btn uv-desktop-only" id="uv-sky-ecliptic" type="button" title="Toggle ecliptic plane ring">ECLIPTIC</button>
+        <button class="uv-hud-btn uv-desktop-only" id="uv-xray" type="button" title="Toggle see-through X-ray mode">X-RAY</button>
+        <button class="uv-hud-btn uv-desktop-only" id="uv-galaxy-view" type="button" title="Toggle galaxy real / imaginary see-through view">GALAXY: REAL</button>
+        <button class="uv-hud-btn uv-desktop-only" id="uv-spd-down" type="button" title="Decrease cruise speed">−</button>
+        <span class="uv-desktop-only" id="uv-spd-readout" style="font-family:monospace;font-size:11px;color:#4de8e0;min-width:58px">SPD 24.0</span>
+        <button class="uv-hud-btn uv-desktop-only" id="uv-spd-up" type="button" title="Increase cruise speed">+</button>
       </div>
       <div id="uv-hint"></div>
       <div id="uv-joystick"><div id="uv-joystick-knob"></div></div>
+      <div id="uv-crosshair" aria-hidden="true"></div>
+      <div id="uv-crosshair-label"></div>
     `;
     document.body.appendChild(this.root);
 
@@ -111,7 +128,10 @@ export class HUD {
       this.world.setPaused(!this.world.isPaused());
     });
     this.root.querySelectorAll<HTMLButtonElement>('.uv-speed-btn').forEach((btn) => {
-      btn.addEventListener('click', () => this.world.setTimeScale(Number(btn.dataset.speed)));
+      btn.addEventListener('click', () => {
+        this.world.setTimeScale(Number(btn.dataset.speed));
+        if (this.world.isPaused()) this.world.setPaused(false);
+      });
     });
 
     const fastBtn = this.q<HTMLButtonElement>('#uv-fast');
@@ -134,10 +154,28 @@ export class HUD {
       this.world.setOrbitLinesVisible(this.orbitLinesOn);
       this.q<HTMLButtonElement>('#uv-orbit-lines').classList.toggle('active', this.orbitLinesOn);
     });
+    this.root.querySelectorAll<HTMLButtonElement>('[data-hud-layer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.hudLayer as 'real' | 'theoretical' | 'imaginary' | 'all';
+        this.world.setLayerFilter(mode);
+        this.syncHudLayers();
+        this.sidebar.refresh();
+      });
+    });
     this.q<HTMLButtonElement>('#uv-sky-grid').addEventListener('click', () => {
       this.gridOn = !this.gridOn;
       this.world.deepSpace.setToggle('grid', this.gridOn);
       this.q<HTMLButtonElement>('#uv-sky-grid').classList.toggle('active', this.gridOn);
+    });
+    this.q<HTMLButtonElement>('#uv-sky-const').addEventListener('click', () => {
+      this.constOn = !this.constOn;
+      this.world.deepSpace.setToggle('constellations', this.constOn);
+      this.q<HTMLButtonElement>('#uv-sky-const').classList.toggle('active', this.constOn);
+    });
+    this.q<HTMLButtonElement>('#uv-sky-borders').addEventListener('click', () => {
+      this.bordersOn = !this.bordersOn;
+      this.world.deepSpace.setToggle('borders', this.bordersOn);
+      this.q<HTMLButtonElement>('#uv-sky-borders').classList.toggle('active', this.bordersOn);
     });
     this.q<HTMLButtonElement>('#uv-sky-ecliptic').addEventListener('click', () => {
       this.eclipticOn = !this.eclipticOn;
@@ -188,7 +226,7 @@ export class HUD {
     this.world.onSelection = (info) => this.sidebar.showPreview(info);
     this.world.onTimeChange = () => { this.syncTimeButtons(); this.syncClock(); };
     this.world.onSectorLabelChange = (label) => { this.q('#uv-sector-label').textContent = label; };
-    this.world.onLayersChange = () => this.sidebar.refresh();
+    this.world.onLayersChange = () => { this.syncHudLayers(); this.sidebar.refresh(); };
     this.nav.onJoystick = (x, y, active) => {
       const joy = this.q<HTMLDivElement>('#uv-joystick');
       const show = active && this.nav.getMode() === 'free-flight';
@@ -199,10 +237,19 @@ export class HUD {
   }
 
   private syncHint(mode: NavigationMode): void {
+    this.q('#uv-crosshair').style.display = mode === 'free-flight' ? 'block' : 'none';
+    if (mode !== 'free-flight') this.q('#uv-crosshair-label').style.display = 'none';
     this.q('#uv-hint').textContent =
       mode === 'orbit'
         ? 'Drag orbit · wheel/pinch zoom · tap a planet or star to focus'
-        : 'FREE-FLIGHT: WASD thrust · Space/C up/down · Shift boost · wheel = speed · drag/left-stick on touch · click canvas for pointer-lock mouse-look';
+        : 'FREE-FLIGHT: + crosshair aims flight · WASD move · drag mouse to steer · wheel = speed · cursor stays free';
+  }
+
+  private syncHudLayers(): void {
+    const f = this.world.getLayerFilter();
+    this.root.querySelectorAll<HTMLButtonElement>('[data-hud-layer]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.hudLayer === f);
+    });
   }
 
   private syncTimeButtons(): void {
@@ -219,6 +266,13 @@ export class HUD {
     const days = this.world.getSimDays();
     const state = this.world.isPaused() ? 'PAUSED' : 'RUNNING';
     this.q('#uv-clock-readout').textContent = `DAY ${days.toFixed(2)} · ${state} · ${this.world.getTimeScale()}×`;
+    if (this.nav.getMode() === 'free-flight' && (this.crosshairTick++ & 1) === 0) {
+      const hit = this.world.raycastNdc(0, 0);
+      this.q('#uv-crosshair').classList.toggle('target', Boolean(hit));
+      const lbl = this.q('#uv-crosshair-label');
+      lbl.style.display = hit ? 'block' : 'none';
+      if (hit) lbl.textContent = `${hit.name} · Click to inspect`;
+    }
   }
 
   private syncSpeedReadout(): void {

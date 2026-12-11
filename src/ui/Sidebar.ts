@@ -11,7 +11,7 @@ export interface SidebarOptions {
 
 const SIDEBAR_CSS = `
 #uv-sidebar-toggle{position:fixed;top:calc(14px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));z-index:41}
-#uv-sidebar{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(56px + env(safe-area-inset-top));z-index:40;width:min(302px,86vw);max-height:calc(100dvh - 160px);overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+#uv-sidebar{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(56px + env(safe-area-inset-top));z-index:40;width:min(302px,86vw);max-height:calc(100dvh - 180px);overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
 #uv-sidebar[hidden]{display:none}
 .uv-sbtn{background:rgba(77,232,224,.08);border:1px solid rgba(77,232,224,.22);color:#e6f2f5;font-family:Consolas,monospace;font-size:11px;padding:5px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .uv-sbtn:hover{background:rgba(77,232,224,.18)}
@@ -51,7 +51,7 @@ const SIDEBAR_CSS = `
  * slide-over). Clicking anything in the list/map shows its preview; GO (or
  * double-click) warps there at imaginary-light speed.
  */
-const CATEGORIES = ['All', 'Galaxies', 'Regions', 'Stars', 'Planets', 'Moons', 'Black holes', 'Neutron stars', 'Nebulae', 'Wormholes', 'Megastructures', 'Other discoveries'];
+const CATEGORIES = ['All', 'Galaxies', 'Regions', 'Stars', 'Planets', 'Moons', 'Asteroids', 'Black holes', 'Neutron stars', 'Nebulae', 'Wormholes', 'Megastructures', 'Other discoveries'];
 
 export class Sidebar {
   private readonly root: HTMLDivElement;
@@ -67,6 +67,7 @@ export class Sidebar {
   private readonly minimap: Minimap;
   private readonly inspector: Inspector;
   private timer: number | null = null;
+  private searchTimer: number | null = null;
   private collapsed = false;
 
   constructor(world: WorldManager, nav: Navigation, opts: SidebarOptions = {}) {
@@ -144,6 +145,10 @@ export class Sidebar {
     this.nav.onModeChange = (mode) => {
       this.q<HTMLButtonElement>('#uv-mode-orbit').classList.toggle('active', mode === 'orbit');
       this.q<HTMLButtonElement>('#uv-mode-flight').classList.toggle('active', mode === 'free-flight');
+      if (mode === 'free-flight') {
+        this.setCollapsed(true);
+        this.inspector.show(null);
+      }
       this.opts.onModeChange?.(mode);
     };
     this.nav.onModeChange(this.nav.getMode());
@@ -181,7 +186,13 @@ export class Sidebar {
     this.q<HTMLButtonElement>('#uv-mode-orbit').addEventListener('click', () => this.nav.setMode('orbit'));
     this.q<HTMLButtonElement>('#uv-mode-flight').addEventListener('click', () => this.nav.setMode('free-flight'));
 
-    this.q<HTMLInputElement>('#uv-obj-search').addEventListener('input', () => this.refreshObjectList());
+    this.q<HTMLInputElement>('#uv-obj-search').addEventListener('input', () => {
+      if (this.searchTimer !== null) window.clearTimeout(this.searchTimer);
+      this.searchTimer = window.setTimeout(() => {
+        this.searchTimer = null;
+        this.refreshObjectList();
+      }, 90);
+    });
     this.q<HTMLInputElement>('#uv-hab-only').addEventListener('change', (e) => {
       this.habitableOnly = (e.target as HTMLInputElement).checked;
       this.refreshObjectList();
@@ -263,8 +274,10 @@ export class Sidebar {
     const query = this.q<HTMLInputElement>('#uv-obj-search').value.trim().toLowerCase();
     const filter = this.world.getLayerFilter();
     const list = this.q<HTMLDivElement>('#uv-obj-list');
-    list.replaceChildren();
-    // Mobile: sidebar is a slide-over popup; keep list in sync on refresh.
+    const frag = document.createDocumentFragment();
+    let totalMatched = 0;
+    let rendered = 0;
+    const MAX_RENDER = 80;
     for (const info of this.world.getSelectables()) {
       const key = info.id ?? info.name;
       if (filter !== 'all' && info.layer !== filter) continue;
@@ -272,6 +285,9 @@ export class Sidebar {
       if (this.habitableOnly && !info.habitable) continue;
       if (this.activeCategory !== 'All' && info.category !== this.activeCategory) continue;
       if (query && !`${info.name} ${info.type} ${info.system ?? ''} ${info.galaxy ?? ''}`.toLowerCase().includes(query)) continue;
+      totalMatched++;
+      if (rendered >= MAX_RENDER) continue;
+      rendered++;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'uv-obj-item';
@@ -286,14 +302,20 @@ export class Sidebar {
       btn.append(title, type);
       btn.addEventListener('click', () => this.world.previewSelection(info));
       btn.addEventListener('dblclick', () => this.world.travelTo(info));
-      list.appendChild(btn);
+      frag.appendChild(btn);
     }
-    if (!list.children.length) {
+    if (totalMatched > MAX_RENDER) {
+      const more = document.createElement('div');
+      more.style.cssText = 'font-size:10.5px;color:rgba(77,232,224,.7);padding:4px 2px';
+      more.textContent = `Showing ${MAX_RENDER} of ${totalMatched} — search to narrow`;
+      frag.appendChild(more);
+    } else if (totalMatched === 0) {
       const empty = document.createElement('div');
       empty.style.cssText = 'font-size:11.5px;color:rgba(206,228,235,.6)';
       empty.textContent = 'No objects in this layer.';
-      list.appendChild(empty);
+      frag.appendChild(empty);
     }
+    list.replaceChildren(frag);
   }
 
   /** Show selected-object details in the right-side Inspector popup. */

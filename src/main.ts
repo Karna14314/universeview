@@ -34,6 +34,7 @@ const engine = new Engine(canvas, quality, { clearColor: 0x02050c });
 engine.camera.position.set(14, 13, 46);
 engine.camera.lookAt(0, 0, 0);
 const nav = new Navigation(engine.camera, canvas);
+nav.initStreaks(engine.scene, quality);
 nav.setTarget(new THREE.Vector3(0, 0, 0), false);
 
 // Legacy display path is a direct render (no composer — audit §4).
@@ -58,6 +59,7 @@ world.register(new WormholeRealms());
 world.register(new Galaxies());
 world.register(new ExpandedCatalog());
 world.switchTo('solar-system');
+void world.hydrateBackgroundData();
 
 const hud = new HUD(world, nav, {
   onToggleFrame: () => {

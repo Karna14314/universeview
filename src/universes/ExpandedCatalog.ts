@@ -67,7 +67,6 @@ export class ExpandedCatalog implements IUniverse {
     this.root.name = 'expanded-catalog';
     scene.add(this.root);
     this.root.add(new THREE.AmbientLight(0x182b42, 0.58));
-    this.buildVoyagers(quality);
     this.buildHaumea(quality);
     this.buildWasp121(quality);
     this.buildPds70(quality);
@@ -124,20 +123,6 @@ export class ExpandedCatalog implements IUniverse {
     rtg.position.x = -2.4 * scale;
     group.add(rtg);
     return group;
-  }
-
-  private buildVoyagers(quality: QualityProfile): void {
-    const group = this.sector(4200, 120, 2600, 'real', 38000, 'Solar System Missions & TNOs');
-    const v1 = this.voyager(1.1);
-    v1.position.set(-390, 85, -180);
-    v1.rotation.set(0.4, 0.8, 0.2);
-    group.add(v1);
-    const v2 = this.voyager(1.1);
-    v2.position.set(340, -110, 220);
-    v2.rotation.set(-0.3, -1.2, 0.5);
-    group.add(v2);
-    this.hit(v1, 6, quality, 'Voyager 1', 'Interstellar Space Probe', 'Farthest human-made object, beyond the heliopause.', ['~15 billion miles · Interstellar space'], 60);
-    this.hit(v2, 6, quality, 'Voyager 2', 'Interstellar Space Probe', 'Only probe to visit all four giant planets.', ['Interstellar space · 1977 launch'], 60);
   }
 
   private buildHaumea(quality: QualityProfile): void {

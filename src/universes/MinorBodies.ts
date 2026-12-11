@@ -69,57 +69,21 @@ export class MinorBodies implements IUniverse {
       layer: 'real',
       label: 'Solar System (Asteroid Belt & Trojans)',
     });
-    this.root.add(new THREE.AmbientLight(0x182b42, 0.58));
-
-    this.star = createStarObject(
-      { radius: 5, colorCore: 0xfff8df, colorEdge: 0xff8c28, colorCorona: 0xffc864, lightIntensity: 4.5, lightDistance: 650 },
-      quality,
-      this.track,
-    );
-    this.root.add(this.star.group);
-    addHitSphere(
-      this.star.group,
-      5,
-      quality,
-      {
-        name: 'Solar Anchor Star',
-        type: 'G2V Yellow Main-Sequence Star',
-        description: 'Anchor star for the asteroid belt and Trojan swarms (solar sector layout).',
-        facts: ['Belt spans 2.2–3.2 AU in the legacy catalog'],
-        viewDistance: 60,
-      },
-      this.track,
-    );
-
-    // Mars analogue (inner belt reference).
     this.marsOrbit = keplerFromAU(1.524, 0.094, 1.85, 687, 4.5);
-    this.mars = createSolarPlanet({
-      id: 'mars-anchor', preset: 'mars', radius: 1.05, seed: 1541, axialTiltRad: 0.44, rotationSpeed: 0.4, quality,
-    });
-    this.root.add(this.mars.group);
-    this.root.add(createOrbitLineHelper(this.marsOrbit, 0xe87948, 0.22, this.track));
-
-    // Jupiter analogue with Trojans at L4/L5.
     this.jupiterOrbit = keplerFromAU(5.2, 0.049, 1.31, 4331, 0.8);
-    this.jupiter = createSolarPlanet({
-      id: 'jupiter-anchor', preset: 'jupiter', radius: 5.2, seed: 5217, axialTiltRad: 0.055, rotationSpeed: 0.85, quality,
-      atmosphere: { color: 0xe8c48e, intensity: 0.72 },
-    });
-    this.root.add(this.jupiter.group);
-    this.root.add(createOrbitLineHelper(this.jupiterOrbit, 0xe8b95a, 0.22, this.track));
-    addHitSphere(
-      this.jupiter.group,
-      5.2,
-      quality,
-      {
-        name: 'Jupiter (Trojan Anchor)',
-        type: 'Gas Giant',
-        description: 'Jupiter analogue whose L4/L5 points shepherd the Trojan swarms.',
-        facts: ['5.20 AU · 4331 d period (legacy spec)'],
-        viewDistance: 30,
-      },
-      this.track,
-    );
+    if (!floatingOrigin) {
+      this.root.add(new THREE.AmbientLight(0x182b42, 0.58));
+      this.star = createStarObject(
+        { radius: 5, colorCore: 0xfff8df, colorEdge: 0xff8c28, colorCorona: 0xffc864, lightIntensity: 4.5, lightDistance: 650 },
+        quality,
+        this.track,
+      );
+      this.root.add(this.star.group);
+      this.mars = createSolarPlanet({ id: 'mars-anchor', preset: 'mars', radius: 1.05, seed: 1541, axialTiltRad: 0.44, rotationSpeed: 0.4, quality });
+      this.root.add(this.mars.group);
+      this.jupiter = createSolarPlanet({ id: 'jupiter-anchor', preset: 'jupiter', radius: 5.2, seed: 5217, axialTiltRad: 0.055, rotationSpeed: 0.85, quality, atmosphere: { color: 0xe8c48e, intensity: 0.72 } });
+      this.root.add(this.jupiter.group);
+    }
 
     this.buildBelt(quality);
     this.buildTrojans(quality);

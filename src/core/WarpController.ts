@@ -42,6 +42,7 @@ export class WarpController {
     const distance = options.distance ?? 80;
     if (fo) {
       const canon = fo.getObjectCanonicalPos(targetObject, options.localOffset, options.canonical);
+      if (!Number.isFinite(canon.x + canon.y + canon.z)) return;
       const camC = fo.getCameraCanonicalPos();
       const dir = options.viewOffset
         ? new THREE.Vector3(options.viewOffset[0], options.viewOffset[1], options.viewOffset[2])
@@ -50,7 +51,7 @@ export class WarpController {
       dir.normalize();
       const endCanon = { x: canon.x + dir.x * distance, y: canon.y + dir.y * distance, z: canon.z + dir.z * distance };
       const dist = Math.hypot(endCanon.x - camC.x, endCanon.y - camC.y, endCanon.z - camC.z);
-      const duration = options.duration ?? (dist < 500 ? 1.3 : dist < 25000 ? 1.8 : 2.3);
+      const duration = options.duration ?? (dist < 500 ? 0.95 : dist < 25000 ? 1.3 : 1.6);
       if (isFreeFlight) {
         this.state = null;
         fo.rebaseTo(canon.x, canon.y, canon.z);
@@ -121,7 +122,7 @@ export class WarpController {
   update(delta: number, camera: THREE.PerspectiveCamera, controls: CameraControls, focusedTarget: THREE.Vector3): boolean {
     const warp = this.state;
     if (!warp) return false;
-    warp.t += delta / Math.max(0.05, warp.duration);
+    warp.t += Math.min(Math.max(delta, 0.016), 0.1) / Math.max(0.05, warp.duration);
     const raw = Math.min(1, warp.t);
     const k = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
     if (warp.floatingOrigin && warp.startCanon && warp.endCanon && warp.targetCanon) {
@@ -129,18 +130,31 @@ export class WarpController {
       const curX = warp.startCanon.x + (warp.endCanon.x - warp.startCanon.x) * k;
       const curY = warp.startCanon.y + (warp.endCanon.y - warp.startCanon.y) * k;
       const curZ = warp.startCanon.z + (warp.endCanon.z - warp.startCanon.z) * k;
-      if (Math.hypot(curX - fo.origin.x, curY - fo.origin.y, curZ - fo.origin.z) > 6000) {
+      if (Math.hypot(curX - fo.origin.x, curY - fo.origin.y, curZ - fo.origin.z) > 12000) {
         fo.rebaseTo(curX, curY, curZ);
       }
       const pos = fo.canonicalToRender(curX, curY, curZ);
       const tgt = fo.canonicalToRender(warp.targetCanon.x, warp.targetCanon.y, warp.targetCanon.z);
+      if (pos.distanceToSquared(tgt) < 1e-4) pos.z += 1;
       focusedTarget.copy(tgt);
       void controls.setLookAt(pos.x, pos.y, pos.z, tgt.x, tgt.y, tgt.z, false);
       controls.update(0);
-      camera.fov = 60 + 20 * Math.sin(Math.PI * raw);
-      camera.updateProjectionMatrix();
+      const nextFov = 60 + 18 * Math.sin(Math.PI * raw);
+      if (Math.abs(camera.fov - nextFov) > 0.1) {
+        camera.fov = nextFov;
+        camera.updateProjectionMatrix();
+      }
       if (raw >= 1) {
-        fo.rebaseTo(warp.targetCanon.x, warp.targetCanon.y, warp.targetCanon.z);
+        const endDist = Math.hypot(
+          warp.endCanon.x - warp.targetCanon.x,
+          warp.endCanon.y - warp.targetCanon.y,
+          warp.endCanon.z - warp.targetCanon.z,
+        );
+        if (endDist > 5000) {
+          fo.rebaseTo(warp.endCanon.x, warp.endCanon.y, warp.endCanon.z);
+        } else {
+          fo.rebaseTo(warp.targetCanon.x, warp.targetCanon.y, warp.targetCanon.z);
+        }
         const finalPos = fo.canonicalToRender(warp.endCanon.x, warp.endCanon.y, warp.endCanon.z);
         const finalTgt = fo.canonicalToRender(warp.targetCanon.x, warp.targetCanon.y, warp.targetCanon.z);
         focusedTarget.copy(finalTgt);

@@ -17,6 +17,7 @@ import {
   updateStarObject,
 } from '../utils/realmHelpers';
 import type { StarObject, TrackFn } from '../utils/realmHelpers';
+import { MILKY_WAY_CORE_CANON } from '../core/CosmicScale';
 import type { IUniverse, NavMode, UniverseLayer } from './types';
 
 /**
@@ -81,7 +82,13 @@ export class BlackHoles implements IUniverse {
   }
 
   private buildSgrA(quality: QualityProfile): void {
-    const group = this.attach('Galactic Center (Sagittarius A*)', 24000, -300, -18000, 48000);
+    const group = this.attach(
+      'Galactic Center (Sagittarius A*)',
+      MILKY_WAY_CORE_CANON[0],
+      MILKY_WAY_CORE_CANON[1],
+      MILKY_WAY_CORE_CANON[2],
+      48000,
+    );
     const rig = new BlackHoleRig(
       {
         ehRadius: 14, diskInner: 18.5, diskOuter: 58,

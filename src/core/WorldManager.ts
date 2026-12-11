@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { DeepSpace } from '../universes/DeepSpace';
+import { CosmosHydrator } from './CosmosHydrator';
 import type { IUniverse, SelectableInfo, UniverseLayer } from '../universes/types';
 import { inferCategory } from '../utils/realmHelpers';
 import { FloatingOrigin } from './FloatingOrigin';
@@ -28,13 +29,16 @@ export class WorldManager {
   private readonly initialized = new Set<string>();
   private readonly raycaster = new THREE.Raycaster();
   private readonly hitMeshes: THREE.Object3D[] = [];
+  private selectablesCache: SelectableInfo[] | null = null;
+  private hitRefreshTimer: number | null = null;
 
   private active: IUniverse | null = null;
   private selected: SelectableInfo | null = null;
+  private readonly cosmosHydrator = new CosmosHydrator();
   private paused = false;
   private layerFilter: UniverseLayer | 'all' = 'real';
   private timeScale = 1;
-  private orbitLinesVisible = true;
+  private orbitLinesVisible = false;
   private xrayMode = false;
   private elapsed = 0;
   private simDays = 0;
@@ -79,49 +83,36 @@ export class WorldManager {
     this.applyOrbitLineVisibility();
   }
 
-  list(): IUniverse[] {
-    return [...this.universes.values()];
+  async hydrateBackgroundData(): Promise<void> {
+    await this.cosmosHydrator.hydrate(
+      this.scene,
+      this.floatingOrigin,
+      this.deepSpace,
+      this.quality,
+      this.orbitLinesVisible,
+      () => this.scheduleHitRefresh(),
+    );
   }
 
-  getActive(): IUniverse | null {
-    return this.active;
+  private scheduleHitRefresh(): void {
+    if (this.hitRefreshTimer !== null) window.clearTimeout(this.hitRefreshTimer);
+    this.hitRefreshTimer = window.setTimeout(() => {
+      this.hitRefreshTimer = null;
+      this.collectHitMeshes();
+      this.onLayersChange?.({ ...this.floatingOrigin.layers });
+    }, 120);
   }
 
-  getActiveId(): string | null {
-    return this.active?.id ?? null;
-  }
-
-  getSelected(): SelectableInfo | null {
-    return this.selected;
-  }
-
-  getSimDays(): number {
-    return this.simDays;
-  }
-
-  isPaused(): boolean {
-    return this.paused;
-  }
-
-  getTimeScale(): number {
-    return this.timeScale;
-  }
-
-  setPaused(paused: boolean): void {
-    this.paused = paused;
-    this.onTimeChange?.(this.paused, this.timeScale);
-  }
-
-  setTimeScale(value: number): void {
-    if (!Number.isFinite(value) || value < 0) return;
-    this.timeScale = value;
-    this.onTimeChange?.(this.paused, this.timeScale);
-  }
-
-  setOrbitLinesVisible(visible: boolean): void {
-    this.orbitLinesVisible = visible;
-    this.applyOrbitLineVisibility();
-  }
+  list(): IUniverse[] { return [...this.universes.values()]; }
+  getActive(): IUniverse | null { return this.active; }
+  getActiveId(): string | null { return this.active?.id ?? null; }
+  getSelected(): SelectableInfo | null { return this.selected; }
+  getSimDays(): number { return this.simDays; }
+  isPaused(): boolean { return this.paused; }
+  getTimeScale(): number { return this.timeScale; }
+  setPaused(paused: boolean): void { this.paused = paused; this.onTimeChange?.(this.paused, this.timeScale); }
+  setTimeScale(value: number): void { if (Number.isFinite(value) && value >= 0) { this.timeScale = value; this.onTimeChange?.(this.paused, this.timeScale); } }
+  setOrbitLinesVisible(v: boolean): void { this.orbitLinesVisible = v; this.cosmosHydrator.setOrbitLinesVisible(v); this.applyOrbitLineVisibility(); }
 
   private applyOrbitLineVisibility(): void {
     this.scene.traverse((obj) => {
@@ -134,12 +125,14 @@ export class WorldManager {
   }
 
   setLayer(layer: UniverseLayer, enabled: boolean): void {
+    this.selectablesCache = null;
     this.floatingOrigin.setLayer(layer, enabled);
     const { real, theoretical, imaginary } = this.floatingOrigin.layers;
     this.layerFilter = real && theoretical && imaginary ? 'all' : layer;
   }
 
   setLayerFilter(mode: UniverseLayer | 'all'): void {
+    this.selectablesCache = null;
     this.layerFilter = mode;
     if (mode === 'all') {
       this.floatingOrigin.setAllLayers(true);
@@ -187,6 +180,7 @@ export class WorldManager {
   }
 
   getSelectables(): SelectableInfo[] {
+    if (this.selectablesCache) return this.selectablesCache;
     const seen = new Set<string>();
     const out: SelectableInfo[] = [];
     for (const hit of this.hitMeshes) {
@@ -199,6 +193,7 @@ export class WorldManager {
       seen.add(key);
       out.push({ ...info, layer, category: inferCategory(info.type, info.category) });
     }
+    this.selectablesCache = out;
     return out;
   }
 
@@ -267,14 +262,17 @@ export class WorldManager {
     const deltaDays = this.paused ? 0 : dt * this.timeScale;
     this.simDays += deltaDays;
 
-    if (this.nav.camera.position.lengthSq() > 36000000) {
+    if (!this.nav.isWarping() && this.nav.camera.position.lengthSq() > 36000000) {
       this.floatingOrigin.rebaseToCamera();
     }
     this.floatingOrigin.syncAllSectors();
     this.deepSpace.update(dt, this.elapsed, this.nav.camera, this.floatingOrigin);
     this.updateAdaptiveFrustum(dt);
 
+    this.cosmosHydrator.update(deltaDays, this.elapsed, this.simDays, this.nav.camera);
     for (const u of this.universes.values()) {
+      const layers = u.layers ?? ['real'];
+      if (!layers.some((l) => this.floatingOrigin.isLayerActive(l))) continue;
       try {
         u.update(deltaDays, this.elapsed, this.simDays);
       } catch (err) {
@@ -319,27 +317,32 @@ export class WorldManager {
     return last === this.scene;
   }
 
+  raycastNdc(ndcX: number, ndcY: number): SelectableInfo | null {
+    this.raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), this.nav.camera);
+    const visibleHits: THREE.Object3D[] = [];
+    for (let i = 0; i < this.hitMeshes.length; i++) {
+      const m = this.hitMeshes[i];
+      if (m.visible && this.isChainVisible(m)) visibleHits.push(m);
+    }
+    const hits = this.raycaster.intersectObjects(visibleHits, false);
+    if (!hits.length) return null;
+    let obj: THREE.Object3D | null = hits[0].object;
+    while (obj) {
+      if (obj.userData.selectableInfo) return obj.userData.selectableInfo as SelectableInfo;
+      obj = obj.parent;
+    }
+    return null;
+  }
+
   selectAt(clientX: number, clientY: number): SelectableInfo | null {
     const rect = this.canvas.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return null;
-    const ndc = new THREE.Vector2(
-      ((clientX - rect.left) / rect.width) * 2 - 1,
-      -((clientY - rect.top) / rect.height) * 2 + 1,
-    );
-    this.raycaster.setFromCamera(ndc, this.nav.camera);
-    const visibleHits = this.hitMeshes.filter((m) => this.isChainVisible(m));
-    const hits = this.raycaster.intersectObjects(visibleHits, false);
-    let info: SelectableInfo | null = null;
-    if (hits.length > 0) {
-      let obj: THREE.Object3D | null = hits[0].object;
-      while (obj && !info) {
-        info = (obj.userData.selectableInfo as SelectableInfo | undefined) ?? null;
-        obj = obj.parent;
-      }
-    }
+    const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ndcY = -((clientY - rect.top) / rect.height) * 2 + 1;
+    const info = this.raycastNdc(ndcX, ndcY) ?? (this.nav.getMode() === 'free-flight' ? this.raycastNdc(0, 0) : null);
     this.selected = info;
     this.onSelection?.(info);
-    if (info) {
+    if (info && this.nav.getMode() === 'orbit') {
       this.nav.focusTarget(info.focusObject, { distance: info.viewDistance });
     }
     return info;
@@ -378,6 +381,7 @@ export class WorldManager {
   dispose(): void {
     this.canvas.removeEventListener('pointerdown', this.onPointerDown);
     this.canvas.removeEventListener('pointerup', this.onPointerUp);
+    this.cosmosHydrator.dispose();
     this.deepSpace.dispose();
     for (const u of this.universes.values()) {
       try {

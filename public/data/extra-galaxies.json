@@ -1,0 +1,602 @@
+[
+  {
+    "id": "m-32",
+    "name": "M 32",
+    "raDeg": 0.426958,
+    "decDeg": 40.865169,
+    "distMly": 2.49,
+    "type": "Compact Elliptical (cE2)",
+    "morphology": "elliptical",
+    "diameterLy": 6500
+  },
+  {
+    "id": "m-49",
+    "name": "M 49",
+    "raDeg": 187.444583,
+    "decDeg": 8.000472,
+    "distMly": 55.9,
+    "type": "Giant Elliptical (E2)",
+    "morphology": "elliptical",
+    "diameterLy": 157000
+  },
+  {
+    "id": "m-58",
+    "name": "M 58",
+    "raDeg": 189.431333,
+    "decDeg": 11.818083,
+    "distMly": 62,
+    "type": "Barred Spiral (SAB(rs)b)",
+    "morphology": "barred-spiral",
+    "diameterLy": 110000
+  },
+  {
+    "id": "m-59",
+    "name": "M 59",
+    "raDeg": 190.509667,
+    "decDeg": 11.646944,
+    "distMly": 51,
+    "type": "Elliptical Galaxy (E5)",
+    "morphology": "elliptical",
+    "diameterLy": 90000
+  },
+  {
+    "id": "m-60",
+    "name": "M 60",
+    "raDeg": 190.916563,
+    "decDeg": 11.552706,
+    "distMly": 56.7,
+    "type": "Giant Elliptical (E2)",
+    "morphology": "elliptical",
+    "diameterLy": 120000
+  },
+  {
+    "id": "m-61",
+    "name": "M 61",
+    "raDeg": 185.478733,
+    "decDeg": 4.47365,
+    "distMly": 52.5,
+    "type": "Barred Spiral (SAB(rs)bc)",
+    "morphology": "barred-spiral",
+    "diameterLy": 100000
+  },
+  {
+    "id": "m-63",
+    "name": "M 63",
+    "raDeg": 198.955538,
+    "decDeg": 42.029289,
+    "distMly": 29.3,
+    "type": "Sunflower Galaxy (SA(rs)bc)",
+    "morphology": "spiral",
+    "diameterLy": 98000
+  },
+  {
+    "id": "m-64",
+    "name": "M 64",
+    "raDeg": 194.181838,
+    "decDeg": 21.682969,
+    "distMly": 17.3,
+    "type": "Black Eye Galaxy (SA(rs)ab)",
+    "morphology": "spiral",
+    "diameterLy": 54000
+  },
+  {
+    "id": "m-65",
+    "name": "M 65",
+    "raDeg": 169.733167,
+    "decDeg": 13.092222,
+    "distMly": 35,
+    "type": "Intermediate Spiral (SAB(rs)a)",
+    "morphology": "spiral",
+    "diameterLy": 90000
+  },
+  {
+    "id": "m-66",
+    "name": "M 66",
+    "raDeg": 170.06235,
+    "decDeg": 12.991539,
+    "distMly": 31,
+    "type": "Barred Spiral (SAB(s)b)",
+    "morphology": "barred-spiral",
+    "diameterLy": 95000
+  },
+  {
+    "id": "m-74",
+    "name": "M 74",
+    "raDeg": 24.174,
+    "decDeg": 15.783333,
+    "distMly": 32,
+    "type": "Phantom Galaxy (SA(s)c)",
+    "morphology": "spiral",
+    "diameterLy": 95000
+  },
+  {
+    "id": "m-77",
+    "name": "M 77",
+    "raDeg": 40.669629,
+    "decDeg": -0.013281,
+    "distMly": 47,
+    "type": "Seyfert 2 Spiral (SA(rs)b)",
+    "morphology": "spiral",
+    "diameterLy": 170000
+  },
+  {
+    "id": "m-83",
+    "name": "M 83",
+    "raDeg": 204.253958,
+    "decDeg": -29.865417,
+    "distMly": 14.7,
+    "type": "Southern Pinwheel (SAB(s)c)",
+    "morphology": "barred-spiral",
+    "diameterLy": 55000
+  },
+  {
+    "id": "m-84",
+    "name": "M 84",
+    "raDeg": 186.265596,
+    "decDeg": 12.886983,
+    "distMly": 60,
+    "type": "Lenticular / Elliptical (E1)",
+    "morphology": "elliptical",
+    "diameterLy": 100000
+  },
+  {
+    "id": "m-85",
+    "name": "M 85",
+    "raDeg": 186.350417,
+    "decDeg": 18.191083,
+    "distMly": 60,
+    "type": "Lenticular Galaxy (SA0+)",
+    "morphology": "elliptical",
+    "diameterLy": 125000
+  },
+  {
+    "id": "m-86",
+    "name": "M 86",
+    "raDeg": 186.548875,
+    "decDeg": 12.946222,
+    "distMly": 52,
+    "type": "Lenticular / Elliptical (S0)",
+    "morphology": "elliptical",
+    "diameterLy": 135000
+  },
+  {
+    "id": "m-88",
+    "name": "M 88",
+    "raDeg": 187.996733,
+    "decDeg": 14.420411,
+    "distMly": 47,
+    "type": "Spiral Galaxy (SA(rs)b)",
+    "morphology": "spiral",
+    "diameterLy": 130000
+  },
+  {
+    "id": "m-89",
+    "name": "M 89",
+    "raDeg": 188.916183,
+    "decDeg": 12.556342,
+    "distMly": 50,
+    "type": "Elliptical Galaxy (E0)",
+    "morphology": "elliptical",
+    "diameterLy": 80000
+  },
+  {
+    "id": "m-90",
+    "name": "M 90",
+    "raDeg": 189.207575,
+    "decDeg": 13.162875,
+    "distMly": 58.7,
+    "type": "Spiral Galaxy (SAB(rs)ab)",
+    "morphology": "spiral",
+    "diameterLy": 160000
+  },
+  {
+    "id": "m-91",
+    "name": "M 91",
+    "raDeg": 188.860125,
+    "decDeg": 14.496319,
+    "distMly": 63,
+    "type": "Barred Spiral (SBb)",
+    "morphology": "barred-spiral",
+    "diameterLy": 100000
+  },
+  {
+    "id": "m-94",
+    "name": "M 94",
+    "raDeg": 192.721088,
+    "decDeg": 41.120458,
+    "distMly": 16,
+    "type": "Cat’s Eye Spiral (SA(r)ab)",
+    "morphology": "spiral",
+    "diameterLy": 50000
+  },
+  {
+    "id": "m-95",
+    "name": "M 95",
+    "raDeg": 160.990417,
+    "decDeg": 11.703806,
+    "distMly": 32.6,
+    "type": "Barred Spiral (SB(r)b)",
+    "morphology": "barred-spiral",
+    "diameterLy": 46000
+  },
+  {
+    "id": "m-96",
+    "name": "M 96",
+    "raDeg": 161.6906,
+    "decDeg": 11.819939,
+    "distMly": 31,
+    "type": "Intermediate Spiral (SAB(rs)ab)",
+    "morphology": "spiral",
+    "diameterLy": 66000
+  },
+  {
+    "id": "m-98",
+    "name": "M 98",
+    "raDeg": 183.45125,
+    "decDeg": 14.900556,
+    "distMly": 44.4,
+    "type": "Intermediate Spiral (SAB(s)ab)",
+    "morphology": "spiral",
+    "diameterLy": 130000
+  },
+  {
+    "id": "m-99",
+    "name": "M 99",
+    "raDeg": 184.706683,
+    "decDeg": 14.416489,
+    "distMly": 45,
+    "type": "Coma Pinwheel (SA(s)c)",
+    "morphology": "spiral",
+    "diameterLy": 70000
+  },
+  {
+    "id": "m-100",
+    "name": "M 100",
+    "raDeg": 185.728463,
+    "decDeg": 15.821817,
+    "distMly": 55,
+    "type": "Grand-Design Spiral (SAB(s)bc)",
+    "morphology": "spiral",
+    "diameterLy": 107000
+  },
+  {
+    "id": "m-102",
+    "name": "M 102",
+    "raDeg": 226.622917,
+    "decDeg": 55.763211,
+    "distMly": 50,
+    "type": "Spindle Galaxy (NGC 5866)",
+    "morphology": "elliptical",
+    "diameterLy": 60000
+  },
+  {
+    "id": "m-105",
+    "name": "M 105",
+    "raDeg": 161.956667,
+    "decDeg": 12.581631,
+    "distMly": 36.6,
+    "type": "Elliptical Galaxy (E1)",
+    "morphology": "elliptical",
+    "diameterLy": 55000
+  },
+  {
+    "id": "m-106",
+    "name": "M 106",
+    "raDeg": 184.739575,
+    "decDeg": 47.303972,
+    "distMly": 23.7,
+    "type": "Seyfert Spiral (SAB(s)bc)",
+    "morphology": "spiral",
+    "diameterLy": 135000
+  },
+  {
+    "id": "m-108",
+    "name": "M 108",
+    "raDeg": 167.879042,
+    "decDeg": 55.674111,
+    "distMly": 45.9,
+    "type": "Surfboard Galaxy (SB(s)cd)",
+    "morphology": "barred-spiral",
+    "diameterLy": 110000
+  },
+  {
+    "id": "m-109",
+    "name": "M 109",
+    "raDeg": 179.399933,
+    "decDeg": 53.374522,
+    "distMly": 67.2,
+    "type": "Barred Spiral (SB(rs)bc)",
+    "morphology": "barred-spiral",
+    "diameterLy": 130000
+  },
+  {
+    "id": "m-110",
+    "name": "M 110",
+    "raDeg": 10.091892,
+    "decDeg": 41.685417,
+    "distMly": 2.69,
+    "type": "Dwarf Elliptical (E5 pec)",
+    "morphology": "elliptical",
+    "diameterLy": 17000
+  },
+  {
+    "id": "ngc-253",
+    "name": "NGC 253",
+    "raDeg": 11.888058,
+    "decDeg": -25.2888,
+    "distMly": 11.4,
+    "type": "Sculptor Starburst (SAB(s)c)",
+    "morphology": "spiral",
+    "diameterLy": 90000
+  },
+  {
+    "id": "ngc-891",
+    "name": "NGC 891",
+    "raDeg": 35.639225,
+    "decDeg": 42.349147,
+    "distMly": 30,
+    "type": "Silver Sliver Edge-On (SA(s)b)",
+    "morphology": "spiral",
+    "diameterLy": 100000
+  },
+  {
+    "id": "ngc-1300",
+    "name": "NGC 1300",
+    "raDeg": 49.92115,
+    "decDeg": -19.411114,
+    "distMly": 61.3,
+    "type": "Barred Spiral (SB(rs)bc)",
+    "morphology": "barred-spiral",
+    "diameterLy": 110000
+  },
+  {
+    "id": "ngc-1316",
+    "name": "NGC 1316",
+    "raDeg": 50.673825,
+    "decDeg": -37.208228,
+    "distMly": 62,
+    "type": "Fornax A Radio Lenticular",
+    "morphology": "elliptical",
+    "diameterLy": 230000
+  },
+  {
+    "id": "ngc-2403",
+    "name": "NGC 2403",
+    "raDeg": 114.21415,
+    "decDeg": 65.60255,
+    "distMly": 8,
+    "type": "Intermediate Spiral (SAB(s)cd)",
+    "morphology": "spiral",
+    "diameterLy": 50000
+  },
+  {
+    "id": "ngc-2841",
+    "name": "NGC 2841",
+    "raDeg": 140.511063,
+    "decDeg": 50.976483,
+    "distMly": 46,
+    "type": "Flocculent Spiral (SA(r)b)",
+    "morphology": "spiral",
+    "diameterLy": 150000
+  },
+  {
+    "id": "ngc-2903",
+    "name": "NGC 2903",
+    "raDeg": 143.042125,
+    "decDeg": 21.500833,
+    "distMly": 30,
+    "type": "Barred Spiral (SAB(rs)bc)",
+    "morphology": "barred-spiral",
+    "diameterLy": 80000
+  },
+  {
+    "id": "ngc-3079",
+    "name": "NGC 3079",
+    "raDeg": 150.49085,
+    "decDeg": 55.679789,
+    "distMly": 50,
+    "type": "Starburst Barred Spiral",
+    "morphology": "barred-spiral",
+    "diameterLy": 70000
+  },
+  {
+    "id": "ngc-3379",
+    "name": "NGC 3379",
+    "raDeg": 161.956667,
+    "decDeg": 12.581631,
+    "distMly": 36.6,
+    "type": "Leo I Elliptical",
+    "morphology": "elliptical",
+    "diameterLy": 55000
+  },
+  {
+    "id": "ngc-3628",
+    "name": "NGC 3628",
+    "raDeg": 170.070908,
+    "decDeg": 13.589489,
+    "distMly": 35,
+    "type": "Hamburger Galaxy (SAb pec)",
+    "morphology": "spiral",
+    "diameterLy": 100000
+  },
+  {
+    "id": "ngc-4038",
+    "name": "NGC 4038",
+    "raDeg": 180.470842,
+    "decDeg": -18.867589,
+    "distMly": 45,
+    "type": "Antennae Galaxies (Merger)",
+    "morphology": "interacting",
+    "diameterLy": 180000
+  },
+  {
+    "id": "ngc-4258",
+    "name": "NGC 4258",
+    "raDeg": 184.739575,
+    "decDeg": 47.303972,
+    "distMly": 23.7,
+    "type": "Water-Maser Active Spiral",
+    "morphology": "spiral",
+    "diameterLy": 135000
+  },
+  {
+    "id": "ngc-4449",
+    "name": "NGC 4449",
+    "raDeg": 187.04625,
+    "decDeg": 44.093611,
+    "distMly": 12.5,
+    "type": "Magellanic Starburst (IBm)",
+    "morphology": "irregular",
+    "diameterLy": 20000
+  },
+  {
+    "id": "ngc-4565",
+    "name": "NGC 4565",
+    "raDeg": 189.086583,
+    "decDeg": 25.987675,
+    "distMly": 38,
+    "type": "Needle Galaxy (SA(s)b? sp)",
+    "morphology": "spiral",
+    "diameterLy": 100000
+  },
+  {
+    "id": "ngc-4631",
+    "name": "NGC 4631",
+    "raDeg": 190.533375,
+    "decDeg": 32.541508,
+    "distMly": 30,
+    "type": "Whale Galaxy (SB(s)d)",
+    "morphology": "barred-spiral",
+    "diameterLy": 140000
+  },
+  {
+    "id": "ngc-4676",
+    "name": "NGC 4676",
+    "raDeg": 191.541667,
+    "decDeg": 30.731667,
+    "distMly": 290,
+    "type": "Mice Galaxies (Tidal Merger)",
+    "morphology": "interacting",
+    "diameterLy": 160000
+  },
+  {
+    "id": "ngc-474",
+    "name": "NGC 474",
+    "raDeg": 20.027875,
+    "decDeg": 3.415269,
+    "distMly": 100,
+    "type": "Shell Lenticular Galaxy",
+    "morphology": "elliptical",
+    "diameterLy": 120000
+  },
+  {
+    "id": "ngc-5033",
+    "name": "NGC 5033",
+    "raDeg": 198.364729,
+    "decDeg": 36.59365,
+    "distMly": 40,
+    "type": "Seyfert 1 Spiral (SA(s)c)",
+    "morphology": "spiral",
+    "diameterLy": 100000
+  },
+  {
+    "id": "ngc-6240",
+    "name": "NGC 6240",
+    "raDeg": 253.245292,
+    "decDeg": 2.400925,
+    "distMly": 400,
+    "type": "Ultraluminous Merger (Dual SMBH)",
+    "morphology": "interacting",
+    "diameterLy": 140000
+  },
+  {
+    "id": "ngc-6744",
+    "name": "NGC 6744",
+    "raDeg": 287.442083,
+    "decDeg": -63.8575,
+    "distMly": 30,
+    "type": "Milky Way Twin (SAB(r)bc)",
+    "morphology": "barred-spiral",
+    "diameterLy": 175000
+  },
+  {
+    "id": "ngc-6822",
+    "name": "NGC 6822",
+    "raDeg": 296.240583,
+    "decDeg": -14.803444,
+    "distMly": 1.63,
+    "type": "Barnard’s Galaxy (IB(s)m)",
+    "morphology": "irregular",
+    "diameterLy": 7000
+  },
+  {
+    "id": "ngc-6946",
+    "name": "NGC 6946",
+    "raDeg": 308.71805,
+    "decDeg": 60.153678,
+    "distMly": 25.2,
+    "type": "Fireworks Galaxy (SAB(rs)cd)",
+    "morphology": "spiral",
+    "diameterLy": 70000
+  },
+  {
+    "id": "ngc-7331",
+    "name": "NGC 7331",
+    "raDeg": 339.266725,
+    "decDeg": 34.415519,
+    "distMly": 40,
+    "type": "Deer Lick Group Spiral",
+    "morphology": "spiral",
+    "diameterLy": 120000
+  },
+  {
+    "id": "ic-10",
+    "name": "IC 10",
+    "raDeg": 5.07225,
+    "decDeg": 59.303778,
+    "distMly": 2.2,
+    "type": "Local Group Starburst Dwarf",
+    "morphology": "irregular",
+    "diameterLy": 5000
+  },
+  {
+    "id": "ic-1101",
+    "name": "IC 1101",
+    "raDeg": 227.73375,
+    "decDeg": 5.744778,
+    "distMly": 1045,
+    "type": "Supergiant cD Elliptical (Abell 2029)",
+    "morphology": "elliptical",
+    "diameterLy": 400000
+  },
+  {
+    "id": "ic-342",
+    "name": "IC 342",
+    "raDeg": 56.702083,
+    "decDeg": 68.096111,
+    "distMly": 10.7,
+    "type": "Hidden Galaxy (SAB(rs)cd)",
+    "morphology": "spiral",
+    "diameterLy": 75000
+  },
+  {
+    "id": "ugc-10214",
+    "name": "UGC 10214",
+    "raDeg": 241.5175,
+    "decDeg": 55.424167,
+    "distMly": 420,
+    "type": "Tadpole Galaxy (Disrupted Spiral)",
+    "morphology": "interacting",
+    "diameterLy": 280000
+  },
+  {
+    "id": "3c-273",
+    "name": "3C 273",
+    "raDeg": 187.277915,
+    "decDeg": 2.052388,
+    "distMly": 2443,
+    "type": "Nearest Luminous Quasar",
+    "morphology": "elliptical",
+    "diameterLy": 120000
+  }
+]

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import CameraControls from 'camera-controls';
 import type { FloatingOrigin } from './FloatingOrigin';
+import type { QualityProfile } from './QualityProfile';
+import { WarpStreaks } from '../utils/warpStreaks';
 import { WarpController } from './WarpController';
 
 // camera-controls requires the THREE namespace to be installed before use.
@@ -53,6 +55,7 @@ export class Navigation {
   private joystickY = 0;
   private disposed = false;
   private readonly warper = new WarpController();
+  private streaks: WarpStreaks | null = null;
 
   constructor(camera: THREE.PerspectiveCamera, domElement: HTMLElement) {
     this.camera = camera;
@@ -122,17 +125,13 @@ export class Navigation {
     return this.mode === 'free-flight' && this.hasMoveInput();
   }
 
+  isWarping(): boolean {
+    return this.warper.state !== null;
+  }
+
   private hasMoveInput(): boolean {
-    return (
-      this.joystickX !== 0 ||
-      this.joystickY !== 0 ||
-      this.keys.has('KeyW') ||
-      this.keys.has('KeyA') ||
-      this.keys.has('KeyS') ||
-      this.keys.has('KeyD') ||
-      this.keys.has('Space') ||
-      this.keys.has('KeyC')
-    );
+    const k = this.keys;
+    return this.joystickX !== 0 || this.joystickY !== 0 || k.has('KeyW') || k.has('KeyA') || k.has('KeyS') || k.has('KeyD') || k.has('Space') || k.has('KeyC');
   }
 
   /**
@@ -253,9 +252,15 @@ export class Navigation {
     }
   }
 
-  /** Advance damping/transitions or free-flight movement for this frame. */
+  initStreaks(scene: THREE.Scene, quality: QualityProfile): void {
+    if (!this.camera.parent) scene.add(this.camera);
+    this.streaks = new WarpStreaks(this.camera, quality);
+  }
   update(delta: number): boolean {
-    if (this.warper.update(delta, this.camera, this.controls, this.focusedTarget)) return true;
+    const warping = this.warper.update(delta, this.camera, this.controls, this.focusedTarget);
+    const boosting = this.mode === 'free-flight' && this.hasMoveInput() && (this.fastBoostEnabled || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight'));
+    this.streaks?.update(delta, warping || boosting, warping, warping ? 0.85 : 0.45);
+    if (warping) return true;
     if (this.mode === 'orbit') return this.controls.update(delta);
     return this.updateFlight(delta);
   }
@@ -298,7 +303,17 @@ export class Navigation {
       this.cancelWarp();
     }
     this.keys.add(e.code);
-    if (this.mode === 'free-flight' && e.code === 'Space') e.preventDefault();
+    if (this.mode === 'free-flight') {
+      if (e.code === 'Space') e.preventDefault();
+      if (e.code === 'KeyL') {
+        if (document.pointerLockElement === this.domElement) document.exitPointerLock();
+        else {
+          try {
+            this.domElement.requestPointerLock();
+          } catch { /* pointer lock optional */ }
+        }
+      }
+    }
   };
 
   private onKeyUp = (e: KeyboardEvent): void => {
@@ -319,13 +334,6 @@ export class Navigation {
       this.lookPointerId = e.pointerId;
       this.lastLookX = e.clientX;
       this.lastLookY = e.clientY;
-    }
-    if (e.pointerType === 'mouse' && document.pointerLockElement !== this.domElement) {
-      try {
-        this.domElement.requestPointerLock();
-      } catch {
-        /* pointer lock unavailable; drag-look fallback still applies */
-      }
     }
   };
 
@@ -382,6 +390,8 @@ export class Navigation {
     this.domElement.removeEventListener('wheel', this.onWheel);
     document.removeEventListener('pointerlockchange', this.onPointerLockChange);
     if (document.pointerLockElement === this.domElement) document.exitPointerLock();
+    this.streaks?.dispose();
+    this.streaks = null;
     this.controls.dispose();
   }
 }

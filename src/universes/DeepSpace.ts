@@ -1,10 +1,15 @@
 import * as THREE from 'three';
 import type { FloatingOrigin } from '../core/FloatingOrigin';
 import type { QualityProfile } from '../core/QualityProfile';
+import type { ConstellationsData } from '../data/cosmosLoader';
 import {
   GALAXY_PROXY_FRAGMENT_SHADER,
   GALAXY_PROXY_VERTEX_SHADER,
 } from '../shaders/deepspace/galaxyProxy';
+import {
+  NAMED_STAR_FRAGMENT_SHADER,
+  NAMED_STAR_VERTEX_SHADER,
+} from '../shaders/deepspace/namedStars';
 import { Disposables } from '../utils/disposables';
 import { createRng } from '../utils/noise';
 import { getGlowTexture } from '../utils/realmHelpers';
@@ -24,7 +29,7 @@ export interface GalaxyProxySpec {
   tilt?: number;
 }
 
-export type SkyToggleKey = 'grid' | 'ecliptic';
+export type SkyToggleKey = 'grid' | 'ecliptic' | 'constellations' | 'borders' | 'namedStars';
 
 /**
  * Global deep-space backdrop (`installDeepSpace`, legacy lines 23776–24537):
@@ -36,12 +41,17 @@ export type SkyToggleKey = 'grid' | 'ecliptic';
 export class DeepSpace {
   readonly skyGroup = new THREE.Group();
   readonly worldGroup = new THREE.Group();
-  readonly toggles: Record<SkyToggleKey, boolean> = { grid: false, ecliptic: false };
+  readonly toggles: Record<SkyToggleKey, boolean> = {
+    grid: false, ecliptic: false, constellations: false, borders: false, namedStars: false,
+  };
 
   private readonly disposables = new Disposables();
   private readonly backdrop: SolarBackdrop;
   private readonly gridGroup = new THREE.Group();
   private readonly eclipticGroup = new THREE.Group();
+  private readonly constellationsGroup = new THREE.Group();
+  private readonly bordersGroup = new THREE.Group();
+  private readonly namedStarsGroup = new THREE.Group();
   private readonly planeGeo = new THREE.PlaneGeometry(1, 1);
   private readonly proxies: Array<{
     canonical: [number, number, number];
@@ -77,7 +87,10 @@ export class DeepSpace {
     const gridR = 54000;
     this.gridGroup.name = 'sky-grid-meridians';
     this.eclipticGroup.name = 'sky-ecliptic';
-    this.skyGroup.add(this.gridGroup, this.eclipticGroup);
+    this.constellationsGroup.name = 'sky-constellations';
+    this.bordersGroup.name = 'sky-constellation-borders';
+    this.namedStarsGroup.name = 'sky-named-stars';
+    this.skyGroup.add(this.gridGroup, this.eclipticGroup, this.constellationsGroup, this.bordersGroup, this.namedStarsGroup);
 
     const gridSegs: number[] = [];
     for (let ra = 0; ra < 12; ra++) {
@@ -174,6 +187,78 @@ export class DeepSpace {
   private applyToggles(): void {
     this.gridGroup.visible = this.toggles.grid;
     this.eclipticGroup.visible = this.toggles.ecliptic;
+    this.constellationsGroup.visible = this.toggles.constellations;
+    this.bordersGroup.visible = this.toggles.borders;
+    this.namedStarsGroup.visible = this.toggles.namedStars;
+  }
+
+  /** Silently hydrate 5,044 Hipparcos stars & 88 IAU constellations after Frame 1. */
+  hydrateSkyCatalog(hip: number[], data: ConstellationsData, quality: QualityProfile): void {
+    const gridR = 54000;
+    const raDec = (raH: number, decD: number, r = gridR * 0.99): [number, number, number] => {
+      const ra = (raH / 24) * Math.PI * 2;
+      const dec = THREE.MathUtils.degToRad(decD);
+      return [Math.cos(dec) * Math.cos(ra) * r, Math.sin(dec) * r, Math.cos(dec) * Math.sin(ra) * r];
+    };
+    const hipCount = Math.floor(hip.length / 4);
+    if (hipCount > 0) {
+      const pos = new Float32Array(hipCount * 3);
+      const col = new Float32Array(hipCount * 3);
+      const size = new Float32Array(hipCount);
+      for (let i = 0; i < hipCount; i++) {
+        const idx = i * 4;
+        const p = raDec(hip[idx], hip[idx + 1], 53200 + (i % 17) * 140);
+        pos[i * 3] = p[0]; pos[i * 3 + 1] = p[1]; pos[i * 3 + 2] = p[2];
+        const magNorm = THREE.MathUtils.clamp((6.2 - hip[idx + 2]) / 7.7, 0.08, 1.0);
+        const bv = THREE.MathUtils.clamp(hip[idx + 3], -0.4, 2.0);
+        const warm = THREE.MathUtils.clamp((bv - 0.3) / 1.4, 0, 1);
+        col[i * 3] = 0.75 + warm * 0.25; col[i * 3 + 1] = 0.86 - warm * 0.14; col[i * 3 + 2] = 1.0 - warm * 0.45;
+        size[i] = 5.0 + Math.pow(magNorm, 2.1) * 24.0;
+      }
+      const geo = this.disposables.track(new THREE.BufferGeometry())
+        .setAttribute('position', new THREE.BufferAttribute(pos, 3))
+        .setAttribute('aColor', new THREE.BufferAttribute(col, 3))
+        .setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+      const pts = new THREE.Points(geo, this.disposables.track(new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+        uniforms: { uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, quality.dprCap) } },
+        vertexShader: NAMED_STAR_VERTEX_SHADER, fragmentShader: NAMED_STAR_FRAGMENT_SHADER,
+      })));
+      pts.raycast = () => {};
+      this.skyGroup.add(pts);
+    }
+    const constPos: number[] = [];
+    for (const c of data.asterisms) {
+      for (const ep of c.endpoints) {
+        const p0 = raDec(ep[0], ep[1]);
+        const p1 = raDec(ep[2], ep[3]);
+        constPos.push(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2]);
+      }
+    }
+    if (constPos.length) {
+      const lines = new THREE.LineSegments(
+        this.disposables.track(new THREE.BufferGeometry()).setAttribute('position', new THREE.Float32BufferAttribute(constPos, 3)),
+        this.disposables.track(new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.16, depthWrite: false, fog: false })),
+      );
+      lines.raycast = () => {};
+      this.constellationsGroup.add(lines);
+    }
+    const bPos: number[] = [];
+    for (const poly of data.borders) {
+      for (let i = 1; i < poly.length; i++) {
+        const p0 = raDec(poly[i - 1][0], poly[i - 1][1], gridR * 0.992);
+        const p1 = raDec(poly[i][0], poly[i][1], gridR * 0.992);
+        bPos.push(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2]);
+      }
+    }
+    if (bPos.length) {
+      const bLines = new THREE.LineSegments(
+        this.disposables.track(new THREE.BufferGeometry()).setAttribute('position', new THREE.Float32BufferAttribute(bPos, 3)),
+        this.disposables.track(new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.14, depthWrite: false, fog: false })),
+      );
+      bLines.raycast = () => {};
+      this.bordersGroup.add(bLines);
+    }
   }
 
   registerGalaxyProxy(spec: GalaxyProxySpec): void {
@@ -240,7 +325,7 @@ export class DeepSpace {
         dz * inv * this.proxyShellRadius,
       );
       p.mesh.lookAt(camera.position);
-      const apparentSize = THREE.MathUtils.clamp((p.radius * 2.4 / dist) * this.proxyShellRadius, 1500, 26000);
+      const apparentSize = THREE.MathUtils.clamp((p.radius * 2.4 / dist) * this.proxyShellRadius, 90, 22000);
       p.mesh.scale.set(apparentSize, apparentSize, 1);
       p.mat.uniforms.uOpacity.value =
         0.88 *
